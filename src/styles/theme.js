@@ -20,7 +20,7 @@ const theme = {
     success: '#27AE60',
   },
   fonts: {
-    heading: "'Heebo', sans-serif",
+    heading: "'Rubik', 'Heebo', sans-serif",
     body: "'Heebo', sans-serif",
   },
   shadows: {

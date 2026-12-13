@@ -10,10 +10,12 @@ const Wrapper = styled.div`
 `;
 
 const Title = styled.h2`
+  font-family: ${({ theme }) => theme.fonts.heading};
   font-size: clamp(28px, 5vw, 44px);
-  font-weight: 800;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: ${({ $light, theme }) => ($light ? theme.colors.white : theme.colors.navy)};
-  line-height: 1.2;
+  line-height: 1.25;
   margin-bottom: ${({ $hasSub }) => ($hasSub ? '16px' : '0')};
 `;
 
