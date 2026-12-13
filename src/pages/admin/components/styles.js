@@ -20,7 +20,7 @@ export const Card = styled.section`
 
 export const Heading = styled.h1`
   font-size: clamp(22px, 3vw, 28px);
-  font-weight: 800;
+  font-weight: 700;
   margin-bottom: 20px;
 `;
 
