@@ -80,10 +80,12 @@ const Badge = styled.div`
 `;
 
 const Title = styled.h1`
+  font-family: ${({ theme }) => theme.fonts.heading};
   font-size: clamp(32px, 7vw, 62px);
-  font-weight: 900;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   color: ${({ theme }) => theme.colors.white};
-  line-height: 1.15;
+  line-height: 1.2;
   margin-bottom: 24px;
 `;
 
