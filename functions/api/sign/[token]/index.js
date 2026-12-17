@@ -69,6 +69,23 @@ export async function onRequestPost({ request, env, params }) {
     meta = { ...meta, emailFailed: true, emailError: err.message };
   }
   await putJson(env.DOCS_BUCKET, keys.docMeta(token), meta);
+  await recordCrmSignature(env, meta);
 
   return json(publicView(meta));
+}
+
+/** Best effort: add "document signed" to the linked CRM customer's timeline. Never blocks signing. */
+async function recordCrmSignature(env, meta) {
+  if (!meta.customerId || !env.CRM_DB) return;
+  try {
+    const now = new Date().toISOString();
+    await env.CRM_DB.prepare(
+      `INSERT INTO activity_events (id, customer_id, case_id, entity_type, entity_id, type, summary, created_at)
+       VALUES (?, ?, ?, 'signing_doc', ?, 'signing.signed', ?, ?)`
+    )
+      .bind(crypto.randomUUID(), meta.customerId, meta.caseId ?? null, meta.token.slice(0, 12), `נחתם מסמך: ${meta.templateName}`.slice(0, 300), now)
+      .run();
+  } catch (err) {
+    console.error('CRM timeline update failed:', err?.message);
+  }
 }

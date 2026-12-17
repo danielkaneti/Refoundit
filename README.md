@@ -133,3 +133,7 @@ See [the publishing guide](docs/seo/blog.md) for adding articles and validating 
 ## 📄 License
 
 MIT © REFOUNDIT
+
+## 🗂️ CRM (ניהול עסק)
+
+פורטל הניהול כולל CRM מלא תחת `/admin/crm`: לקוחות, לידים, תיקים, משימות, מסמכים, תשלומים וקבלות, תקשורת, אוטומציות ודוחות. הוראות הפעלה (D1, Finbot) ב-[docs/crm.md](docs/crm.md).

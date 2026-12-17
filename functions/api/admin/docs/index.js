@@ -15,6 +15,7 @@ export async function onRequestGet({ env }) {
  *   file — the template PDF already filled with the client's details (built in the admin UI)
  *   meta — JSON { templateId, clientName, signatureFields, signDateFields }
  * Only the client's display name is persisted; the other details live inside the PDF.
+ * Optional customerId / caseId link the document to a CRM customer.
  */
 export async function onRequestPost({ request, env }) {
   let form;
@@ -53,6 +54,10 @@ export async function onRequestPost({ request, env }) {
   })?.filter(isSignDateField);
   if (!signDateFields) return error('שדות התאריך אינם תקינים');
 
+  // Optional link to a CRM customer / case (shown on the customer's profile).
+  const link = await crmLink(env, input);
+  if (link.error) return error(link.error);
+
   const now = new Date();
   const token = randomToken();
   const meta = {
@@ -60,6 +65,8 @@ export async function onRequestPost({ request, env }) {
     templateId: template.data.id,
     templateName: template.data.name,
     clientName,
+    ...(link.customerId && { customerId: link.customerId }),
+    ...(link.caseId && { caseId: link.caseId }),
     pageCount: inspection.pageCount,
     signatureFields,
     signDateFields,
@@ -71,4 +78,22 @@ export async function onRequestPost({ request, env }) {
   await putPdf(env.DOCS_BUCKET, keys.docPrepared(token), upload.bytes);
   await putJson(env.DOCS_BUCKET, keys.docMeta(token), meta);
   return json(meta, 201);
+}
+
+async function crmLink(env, input) {
+  const customerId = input?.customerId || null;
+  const caseId = input?.caseId || null;
+  if (!customerId && !caseId) return {};
+  if ((customerId && !UUID_RE.test(customerId)) || (caseId && !UUID_RE.test(caseId))) return { error: 'קישור ללקוח אינו תקין' };
+  if (!env.CRM_DB) return { error: 'מסד הנתונים של ה-CRM אינו מחובר' };
+  const customer = customerId
+    ? await env.CRM_DB.prepare('SELECT id FROM customers WHERE id = ?').bind(customerId).first()
+    : null;
+  if (customerId && !customer) return { error: 'הלקוח לא נמצא' };
+  if (caseId) {
+    const row = await env.CRM_DB.prepare('SELECT customer_id FROM cases WHERE id = ?').bind(caseId).first();
+    if (!row || (customerId && row.customer_id !== customerId)) return { error: 'התיק לא נמצא' };
+    return { customerId: row.customer_id, caseId };
+  }
+  return { customerId };
 }

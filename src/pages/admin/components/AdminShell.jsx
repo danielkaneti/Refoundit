@@ -35,6 +35,13 @@ const Tabs = styled.nav`
   display: flex;
   gap: 4px;
   flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 `;
 
 const Tab = styled.button`
@@ -46,6 +53,7 @@ const Tab = styled.button`
   padding: 8px 14px;
   border-radius: ${({ theme }) => theme.radii.sm};
   cursor: pointer;
+  white-space: nowrap;
 
   &:hover {
     color: ${({ theme }) => theme.colors.white};
@@ -73,6 +81,7 @@ const LogoutButton = styled.button`
 `;
 
 export const ADMIN_TABS = [
+  { id: 'crm', label: 'ניהול עסק' },
   { id: 'docs', label: 'מסמכים' },
   { id: 'bundle', label: 'חבילת מסמכים' },
   { id: 'templates', label: 'תבניות' },
