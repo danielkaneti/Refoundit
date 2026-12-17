@@ -1,47 +1,10 @@
 import { useCallback } from 'react';
-import styled from 'styled-components';
 import { HiOutlineEye, HiOutlineMail, HiOutlinePlus, HiOutlineTrash } from 'react-icons/hi';
 import { Button } from '@components/ui';
 import { openPdfInNewTab } from '@utils/api';
 import { fetchDocPdf, signUrl, useDeleteDoc, useDocs, useResendDocEmail } from '../api/docs';
 import ShareLink from './ShareLink';
-import { Badge, Card, ErrorText, Heading, IconButton, Muted, Row } from './styles';
-
-const Table = styled.table`
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-
-  th,
-  td {
-    padding: 14px 12px;
-    text-align: right;
-    border-bottom: 1px solid ${({ theme }) => theme.colors.gray100};
-    vertical-align: middle;
-  }
-
-  th {
-    font-size: 13px;
-    color: ${({ theme }) => theme.colors.gray500};
-    font-weight: 600;
-  }
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
-    thead {
-      display: none;
-    }
-    tr {
-      display: block;
-      padding: 12px 0;
-      border-bottom: 1px solid ${({ theme }) => theme.colors.gray200};
-    }
-    td {
-      display: block;
-      border: none;
-      padding: 4px 0;
-    }
-  }
-`;
+import { Badge, Card, ErrorText, Heading, IconButton, Muted, Row, Table } from './styles';
 
 const formatDate = (iso) =>
   iso ? new Date(iso).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }) : '—';

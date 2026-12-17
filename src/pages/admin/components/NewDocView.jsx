@@ -62,7 +62,11 @@ const defaultValuesOf = (template) =>
     template?.fields.filter((f) => f.type === FIELD_TYPES.text).map((f) => [f.id, f.defaultValue ?? '']) ?? []
   );
 
-export default function NewDocView({ onDone }) {
+/**
+ * crmCustomer / crmCase (optional): opened from the CRM — the document is linked to that
+ * customer and shows on their profile.
+ */
+export default function NewDocView({ onDone, crmCustomer = null, crmCase = null }) {
   const templates = useTemplates();
   const usable = useMemo(
     () => templates.data?.filter((t) => t.fields.some((f) => f.type === FIELD_TYPES.signature)) ?? [],
@@ -78,7 +82,8 @@ export default function NewDocView({ onDone }) {
 
   const [clientPdf, setClientPdf] = useState(null);
   const [clientFileName, setClientFileName] = useState('');
-  const [clientName, setClientName] = useState('');
+  const [clientName, setClientName] = useState(crmCustomer?.full_name ?? '');
+  const [crmLink, setCrmLink] = useState(crmCustomer ? { customer: crmCustomer, caseItem: crmCase } : null);
   const [values, setValues] = useState({});
   const [signatureFields, setSignatureFields] = useState([]);
   const [building, setBuilding] = useState(false);
@@ -217,9 +222,11 @@ export default function NewDocView({ onDone }) {
         clientName: clientName.trim(),
         signatureFields,
         signDateFields: template.fields.filter(isSignDateField),
+        customerId: crmLink?.customer.id ?? null,
+        caseId: crmLink?.caseItem?.id ?? null,
       });
     },
-    [canSubmit, clientName, create, ownerSignature.data, signatureFields, sourcePdf, template, values]
+    [canSubmit, clientName, create, crmLink, ownerSignature.data, signatureFields, sourcePdf, template, values]
   );
 
   const handleReset = useCallback(() => {
@@ -299,6 +306,16 @@ export default function NewDocView({ onDone }) {
               </Muted>
             )}
           </UploadBox>
+
+          {crmLink && (
+            <Muted id="new-doc-crm-link">
+              מקושר ללקוח ב-CRM: <strong>{crmLink.customer.full_name}</strong>
+              {crmLink.caseItem && ` · ${crmLink.caseItem.case_type_name ?? 'תיק'} ${crmLink.caseItem.tax_year ?? ''}`}{' '}
+              <button type="button" onClick={() => setCrmLink(null)} style={{ background: 'none', border: 'none', color: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}>
+                ביטול הקישור
+              </button>
+            </Muted>
+          )}
 
           <Input
             id="new-doc-client-name"
