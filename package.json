@@ -11,6 +11,9 @@
     "build": "vite build --manifest && node scripts/build-blog.mjs",
     "test:blog": "node --test scripts/blog.test.mjs",
     "test:tax": "node --test scripts/tax.test.mjs scripts/parse106.test.mjs scripts/ocr.test.mjs",
+    "test:crm": "node --no-warnings --test scripts/crm.test.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply refoundit-crm --local",
+    "db:migrate:remote": "wrangler d1 migrations apply refoundit-crm --remote",
     "preview": "vite preview",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "prebuild": "node scripts/copy-pdfjs-assets.mjs && node scripts/copy-ocr-assets.mjs"

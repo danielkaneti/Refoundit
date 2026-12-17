@@ -10,7 +10,19 @@ compatibility_date = "2025-09-01"
 NOTIFY_EMAIL = "matanelkabs@gmail.com"
 MAIL_FROM = "REFOUNDIT <documents@refound-it.com>"
 SIGN_LINK_TTL_DAYS = "30"
+# Receipt provider for the CRM: "mock" (demo receipts, not official) or "finbot".
+# Finbot secrets (FINBOT_API_KEY, FINBOT_API_URL) go in Pages → Variables and Secrets.
+RECEIPT_PROVIDER = "mock"
 
 [[r2_buckets]]
 binding = "DOCS_BUCKET"
 bucket_name = "refoundit-docs"
+
+# CRM database (Cloudflare D1). Create once with:
+#   npx wrangler d1 create refoundit-crm
+# then paste the printed database_id below and apply migrations (see docs/crm.md).
+[[d1_databases]]
+binding = "CRM_DB"
+database_name = "refoundit-crm"
+database_id = "ea6a2bae-1537-4691-86ae-35ae6ca62ce6"
+migrations_dir = "migrations"

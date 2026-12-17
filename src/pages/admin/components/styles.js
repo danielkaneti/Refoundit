@@ -130,6 +130,10 @@ const badgeColors = {
     background: rgba(231, 76, 60, 0.1);
     color: ${theme.colors.danger};
   `,
+  info: ({ theme }) => css`
+    background: rgba(0, 180, 160, 0.12);
+    color: ${theme.colors.tealDark};
+  `,
 };
 
 export const Badge = styled.span`
@@ -161,4 +165,41 @@ export const FieldLabel = styled.label`
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 6px;
+`;
+
+/* Responsive table: rows become stacked cards on small screens */
+export const Table = styled.table`
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  th,
+  td {
+    padding: 14px 12px;
+    text-align: right;
+    border-bottom: 1px solid ${({ theme }) => theme.colors.gray100};
+    vertical-align: middle;
+  }
+
+  th {
+    font-size: 13px;
+    color: ${({ theme }) => theme.colors.gray500};
+    font-weight: 600;
+  }
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
+    thead {
+      display: none;
+    }
+    tr {
+      display: block;
+      padding: 12px 0;
+      border-bottom: 1px solid ${({ theme }) => theme.colors.gray200};
+    }
+    td {
+      display: block;
+      border: none;
+      padding: 4px 0;
+    }
+  }
 `;

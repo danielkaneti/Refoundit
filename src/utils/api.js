@@ -1,7 +1,8 @@
 export class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, details = null) {
     super(message);
     this.status = status;
+    this.details = details;
   }
 }
 
@@ -24,15 +25,19 @@ export async function apiRequest(
   const response = await fetch(`/api/${path}`, init);
   if (!response.ok) {
     let message = 'אירעה שגיאה, נסו שוב';
+    let details = null;
     try {
-      message = (await response.json()).error || message;
+      const body = await response.json();
+      message = body.error || message;
+      details = body.details ?? null;
     } catch {
       /* non-JSON error body */
     }
-    throw new ApiError(message, response.status);
+    throw new ApiError(message, response.status, details);
   }
 
   if (responseType === 'bytes') return new Uint8Array(await response.arrayBuffer());
+  if (responseType === 'blob') return response.blob();
   return response.json();
 }
 

@@ -17,10 +17,13 @@ export const fetchDocPdf = (token) =>
 export function useCreateDoc() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ pdfBytes, templateId, clientName, signatureFields, signDateFields = [] }) => {
+    mutationFn: ({ pdfBytes, templateId, clientName, signatureFields, signDateFields = [], customerId = null, caseId = null }) => {
       const formData = new FormData();
       formData.append('file', new Blob([pdfBytes], { type: 'application/pdf' }), 'prepared.pdf');
-      formData.append('meta', JSON.stringify({ templateId, clientName, signatureFields, signDateFields }));
+      formData.append(
+        'meta',
+        JSON.stringify({ templateId, clientName, signatureFields, signDateFields, customerId, caseId })
+      );
       return adminRequest('admin/docs', { method: 'POST', formData });
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: docsKey }),
